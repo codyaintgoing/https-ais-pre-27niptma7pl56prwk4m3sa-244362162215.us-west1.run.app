@@ -1,0 +1,25 @@
+# Cloud Build configuration for Mental Arts Mainframe
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/mental-arts-mainframe:$COMMIT_SHA', '.']
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/mental-arts-mainframe:$COMMIT_SHA']
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'mental-arts-mainframe'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/mental-arts-mainframe:$COMMIT_SHA'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--update-env-vars'
+      - 'DOMAIN=${_DOMAIN}'
+substitutions:
+  _DOMAIN: mentalarts.cloud
+images:
+  - 'gcr.io/$PROJECT_ID/mental-arts-mainframe:$COMMIT_SHA'
